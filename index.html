@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Counter Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>🎟️ TICKET COUNTER</h1>
+        <p class="subtitle">Answer to Sell!</p>
+        <p class="intro">Test your DSA knowledge and sell tickets to waiting customers.</p>
+    </header>
+
+    <main>
+
+        <!-- Scoreboard -->
+        <section class="scoreboard">
+            <div class="box">
+                <p>❤️ Lives</p>
+                <h2 id="lives">3</h2>
+            </div>
+
+            <div class="box">
+                <p>⭐ Score</p>
+                <h2 id="score">0</h2>
+            </div>
+
+            <div class="box">
+                <p>🎫 Tickets Sold</p>
+                <h2 id="tickets">0</h2>
+            </div>
+        </section>
+
+        <!-- Game Area -->
+        <section class="game">
+
+            <div class="ticket-shop">
+                <h2>🎪 Ticket Counter</h2>
+                <h3>Welcome Customers!</h3>
+                <p>Answer correctly to sell tickets.</p>
+            </div>
+
+            <div class="queue-section">
+                <h3>👥 Waiting Customers</h3>
+
+                <div class="customers" id="customers">
+                    👩‍🦰 🧑‍🦱 👨‍🦳 👩‍🦱
+                </div>
+
+                <h3>Customer Queue</h3>
+
+                <p id="queueInfo">
+                    Front → Customer 1 → Customer 2 → Rear
+                </p>
+
+                <button onclick="addCustomer()">
+                    ➕ Add Customer (Enqueue)
+                </button>
+            </div>
+
+            <!-- Question Area -->
+            <div class="question-box">
+
+                <h3>🧠 Customer's Question</h3>
+
+                <p id="question">
+                    Click Start to begin the game!
+                </p>
+
+                <div class="answers">
+                    <button class="answer" id="a0"
+                        onclick="checkAnswer(0)">A. Stack</button>
+
+                    <button class="answer" id="a1"
+                        onclick="checkAnswer(1)">B. Queue</button>
+
+                    <button class="answer" id="a2"
+                        onclick="checkAnswer(2)">C. Tree</button>
+                </div>
+
+                <h3 id="message">Ready to play?</h3>
+
+                <h3>😠 Customer Anger</h3>
+
+                <div class="anger">
+                    <div class="anger-fill" id="angerFill"></div>
+                </div>
+
+                <p>Wrong answers increase customer anger!</p>
+
+                <button class="start-btn" onclick="startGame()">
+                    Start / Restart Game
+                </button>
+
+            </div>
+        </section>
+
+        <!-- Question Bank CRUD -->
+        <section class="question-bank">
+
+            <h2>📚 Question Bank Management</h2>
+            <p>Add, view, edit, and delete questions.</p>
+
+            <div class="question-form">
+
+                <input type="text" id="newQuestion"
+                    placeholder="Enter question">
+
+                <input type="text" id="optionA"
+                    placeholder="Option A">
+
+                <input type="text" id="optionB"
+                    placeholder="Option B">
+
+                <input type="text" id="optionC"
+                    placeholder="Option C">
+
+                <select id="correctAnswer">
+                    <option value="0">Correct Answer: A</option>
+                    <option value="1">Correct Answer: B</option>
+                    <option value="2">Correct Answer: C</option>
+                </select>
+
+                <button onclick="addQuestion()">
+                    Add Question
+                </button>
+
+            </div>
+
+            <h3>All Questions</h3>
+            <div id="questionList"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>DSA Project | Queue Implementation using Arrays</p>
+    </footer>
+
+    <script>
+
+        // Queue implementation using an array
+        let customers = [
+            "Customer 1",
+            "Customer 2",
+            "Customer 3",
+            "Customer 4"
+        ];
+
+        let nextCustomerNumber = 5;
+
+        let lives = 3;
+        let score = 0;
+        let tickets = 0;
+        let anger = 0;
+        let current = 0;
+        let gameStarted = false;
+
+        // Question bank
+        let questions = [
+            {
+                question: "Which data structure follows FIFO?",
+                options: ["Stack", "Queue", "Tree"],
+                answer: 1
+            },
+            {
+                question: "Which data structure follows LIFO?",
+                options: ["Queue", "Stack", "Array"],
+                answer: 1
+            },
+            {
+                question: "Which operation adds an element to a queue?",
+                options: ["Enqueue", "Dequeue", "Pop"],
+                answer: 0
+            },
+            {
+                question: "Which operation removes the front element?",
+                options: ["Push", "Dequeue", "Enqueue"],
+                answer: 1
+            }
+        ];
+
+        // Start or restart the game
+        function startGame() {
+            customers = [
+                "Customer 1",
+                "Customer 2",
+                "Customer 3",
+                "Customer 4"
+            ];
+
+            nextCustomerNumber = 5;
+            lives = 3;
+            score = 0;
+            tickets = 0;
+            anger = 0;
+            current = 0;
+
+            gameStarted = true;
+
+            document.getElementById("message").innerText =
+                "Answer correctly to sell a ticket!";
+
+            document.getElementById("angerFill").style.width = "0%";
+
+            showStats();
+            showCustomer();
+            showQuestion();
+        }
+
+        // Display score, lives and tickets
+        function showStats() {
+            document.getElementById("lives").innerText = lives;
+            document.getElementById("score").innerText = score;
+            document.getElementById("tickets").innerText = tickets;
+        }
+
+        // Display the current Queue
+        function showCustomer() {
+            document.getElementById("customers").innerText =
+                customers.length > 0
+                    ? "👩‍🦰 ".repeat(customers.length)
+                    : "No customers waiting";
+
+            let queueText = customers.length > 0
+                ? "Front → " + customers.join(" → ") + " → Rear"
+                : "Queue is Empty!";
+
+            document.getElementById("queueInfo").innerText = queueText;
+        }
+
+        // Display the current question
+        function showQuestion() {
+            if (customers.length === 0) {
+                document.getElementById("question").innerText =
+                    "🏆 YOU WIN! All tickets sold!";
+
+                document.getElementById("message").innerText =
+                    "Final Score: " + score;
+
+                gameStarted = false;
+                return;
+            }
+
+            let q = questions[current % questions.length];
+
+            document.getElementById("question").innerText = q.question;
+
+            for (let i = 0; i < 3; i++) {
+                document.getElementById("a" + i).innerText =
+                    String.fromCharCode(65 + i) + ". " + q.options[i];
+            }
+        }
+
+        // Check the selected answer
+        function checkAnswer(choice) {
+            if (!gameStarted) {
+                alert("Please start the game first!");
+                return;
+            }
+
+            let q = questions[current % questions.length];
+
+            if (choice === q.answer) {
+
+                // Correct answer: sell ticket and remove front customer
+                score += 10;
+                tickets++;
+
+                customers.shift(); // DEQUEUE
+
+                anger = 0;
+                current++;
+
+                document.getElementById("message").innerText =
+                    "✅ Correct! Ticket sold!";
+
+            } else {
+
+                // Wrong answer: increase customer anger
+                anger += 25;
+
+                document.getElementById("message").innerText =
+                    "❌ Wrong answer! Customer is angry!";
+
+                if (anger >= 100) {
+
+                    // Customer leaves after four wrong answers
+                    customers.shift(); // DEQUEUE
+
+                    lives--;
+                    anger = 0;
+                    current++;
+
+                    document.getElementById("message").innerText =
+                        "😠 Customer left! One life lost.";
+                }
+            }
+
+            showStats();
+            showCustomer();
+
+            document.getElementById("angerFill").style.width =
+                anger + "%";
+
+            if (lives <= 0) {
+                document.getElementById("question").innerText =
+                    "GAME OVER! Try Again.";
+
+                gameStarted = false;
+                return;
+            }
+
+            showQuestion();
+        }
+
+        // ENQUEUE: Add a customer to the rear
+        function addCustomer() {
+            let newCustomer = "Customer " + nextCustomerNumber;
+
+            customers.push(newCustomer);
+
+            nextCustomerNumber++;
+
+            showCustomer();
+
+            document.getElementById("message").innerText =
+                newCustomer + " added to the queue!";
+
+            if (gameStarted && customers.length === 1) {
+                showQuestion();
+            }
+        }
+
+        // CREATE: Add a new question
+        function addQuestion() {
+            let question =
+                document.getElementById("newQuestion").value.trim();
+
+            let a = document.getElementById("optionA").value.trim();
+            let b = document.getElementById("optionB").value.trim();
+            let c = document.getElementById("optionC").value.trim();
+
+            let answer =
+                Number(document.getElementById("correctAnswer").value);
+
+            if (!question || !a || !b || !c) {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            questions.push({
+                question: question,
+                options: [a, b, c],
+                answer: answer
+            });
+
+            displayQuestions();
+
+            document.getElementById("newQuestion").value = "";
+            document.getElementById("optionA").value = "";
+            document.getElementById("optionB").value = "";
+            document.getElementById("optionC").value = "";
+
+            alert("Question added successfully!");
+        }
+
+        // READ: Display all questions
+        function displayQuestions() {
+            let list = document.getElementById("questionList");
+            list.innerHTML = "";
+
+            questions.forEach(function(q, index) {
+
+                let item = document.createElement("div");
+                item.className = "question-item";
+
+                let title = document.createElement("h4");
+                title.innerText = (index + 1) + ". " + q.question;
+                item.appendChild(title);
+
+                q.options.forEach(function(option, i) {
+                    let p = document.createElement("p");
+
+                    p.innerText =
+                        String.fromCharCode(65 + i) + ". " + option;
+
+                    item.appendChild(p);
+                });
+
+                let editButton = document.createElement("button");
+                editButton.innerText = "Edit";
+                editButton.onclick = function() {
+                    editQuestion(index);
+                };
+
+                let deleteButton = document.createElement("button");
+                deleteButton.innerText = "Delete";
+                deleteButton.onclick = function() {
+                    deleteQuestion(index);
+                };
+
+                item.appendChild(editButton);
+                item.appendChild(deleteButton);
+
+                list.appendChild(item);
+            });
+        }
+
+        // UPDATE: Edit an existing question
+        function editQuestion(index) {
+            let q = questions[index];
+
+            let newQ = prompt("Edit question:", q.question);
+
+            if (newQ === null || newQ.trim() === "") return;
+
+            let a = prompt("Edit Option A:", q.options[0]);
+            if (a === null || a.trim() === "") return;
+
+            let b = prompt("Edit Option B:", q.options[1]);
+            if (b === null || b.trim() === "") return;
+
+            let c = prompt("Edit Option C:", q.options[2]);
+            if (c === null || c.trim() === "") return;
+
+            let answer = prompt(
+                "Correct answer? Enter 1 for A, 2 for B, 3 for C:",
+                q.answer + 1
+            );
+
+            if (!["1", "2", "3"].includes(answer)) {
+                alert("Please enter 1, 2 or 3.");
+                return;
+            }
+
+            questions[index] = {
+                question: newQ.trim(),
+                options: [a.trim(), b.trim(), c.trim()],
+                answer: Number(answer) - 1
+            };
+
+            displayQuestions();
+
+            alert("Question updated successfully!");
+        }
+
+        // DELETE: Remove a question
+        function deleteQuestion(index) {
+            if (confirm("Are you sure you want to delete this question?")) {
+
+                questions.splice(index, 1);
+
+                displayQuestions();
+
+                alert("Question deleted successfully!");
+            }
+        }
+
+        // Initialize the page
+        showStats();
+        showCustomer();
+        displayQuestions();
+
+    </script>
+
+</body>
+</html>
